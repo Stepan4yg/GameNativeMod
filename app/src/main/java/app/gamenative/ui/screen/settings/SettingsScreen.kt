@@ -33,16 +33,25 @@ import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import kotlin.math.roundToInt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,6 +81,7 @@ import app.gamenative.ui.component.themedHeaderOrNull
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemeBackdrop
 import app.gamenative.ui.theme.scaleAlpha
+import app.gamenative.ui.util.TabSoundOnChange
 import com.materialkolor.PaletteStyle
 
 @Composable
@@ -99,7 +109,10 @@ private fun SettingsScreenContent(
     onPaletteStyle: (PaletteStyle) -> Unit,
     onBack: () -> Unit,
 ) {
-    val scrollState = rememberScrollState()
+    var experimental by rememberSaveable { mutableStateOf(false) }
+    TabSoundOnChange(experimental)
+    val generalScroll = rememberScrollState()
+    val experimentalScroll = rememberScrollState()
     val hasBackdrop = PluviaTheme.hasBackdrop
     val rowsFocus = remember { FocusRequester() }
     val backFocus = remember { FocusRequester() }
@@ -144,16 +157,44 @@ private fun SettingsScreenContent(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             )
 
-            // Scrollable content
+            ScrollableTabRow(
+                selectedTabIndex = if (experimental) 1 else 0,
+                edgePadding = 0.dp,
+                containerColor = PluviaTheme.colors.surfacePanel,
+            ) {
+                Tab(
+                    selected = !experimental,
+                    onClick = { experimental = false },
+                    text = { Text(stringResource(R.string.settings_tab_general)) },
+                )
+                Tab(
+                    selected = experimental,
+                    onClick = { experimental = true },
+                    text = { Text(stringResource(R.string.settings_tab_experimental)) },
+                )
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .focusRequester(rowsFocus)
-                    .verticalScroll(scrollState)
+                    .verticalScroll(if (experimental) experimentalScroll else generalScroll)
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
+            ) content@{
                 Spacer(modifier = Modifier.height(8.dp))
+
+                if (experimental) {
+                    SettingsSection(
+                        title = stringResource(R.string.input_controls),
+                        icon = Icons.Default.Science,
+                        iconTint = PluviaTheme.colors.accentCyan,
+                    ) {
+                        ExperimentalSettings()
+                    }
+                    Spacer(modifier = Modifier.height(32.dp))
+                    return@content
+                }
 
                 // Emulation section
                 SettingsSection(
@@ -343,6 +384,87 @@ private fun BackButton(
             modifier = Modifier.size(24.dp),
         )
     }
+}
+
+data class StickSettings(
+    val useRight: Boolean = PrefManager.directUseRight,
+    val radius: Float = PrefManager.directRadius,
+    val enabled: Boolean = PrefManager.directSticks,
+    val left: Float = PrefManager.directLeftZone,
+    val right: Float = PrefManager.directRightZone,
+    val invertLeft: Boolean = PrefManager.directInvertLeft,
+    val invertRight: Boolean = PrefManager.directInvertRight,
+)
+
+@Composable
+internal fun ExperimentalSettings(onChange: (StickSettings) -> Unit = {}) {
+    var settings by remember { mutableStateOf(StickSettings()) }
+    fun update(next: StickSettings) {
+        settings = next
+        onChange(next)
+    }
+    Column(Modifier.padding(horizontal = 20.dp)) {
+        StickSwitch(R.string.direct_sticks, settings.enabled) {
+            PrefManager.directSticks = it
+            update(settings.copy(enabled = it))
+        }
+        if (settings.enabled) {
+            StickSwitch(R.string.direct_use_right, settings.useRight) {
+                PrefManager.directUseRight = it
+                update(settings.copy(useRight = it))
+            }
+            StickSlider(R.string.direct_radius, settings.radius, 10..100) {
+                PrefManager.directRadius = it
+                update(settings.copy(radius = it))
+            }
+            if (settings.useRight) {
+                StickSlider(R.string.direct_right_zone, settings.right) {
+                    PrefManager.directRightZone = it
+                    update(settings.copy(right = it))
+                }
+                StickSwitch(R.string.direct_invert_right, settings.invertRight) {
+                    PrefManager.directInvertRight = it
+                    update(settings.copy(invertRight = it))
+                }
+            } else {
+                StickSlider(R.string.direct_left_zone, settings.left) {
+                    PrefManager.directLeftZone = it
+                    update(settings.copy(left = it))
+                }
+                StickSwitch(R.string.direct_invert_left, settings.invertLeft) {
+                    PrefManager.directInvertLeft = it
+                    update(settings.copy(invertLeft = it))
+                }
+            }
+        }
+        Text(
+            text = stringResource(R.string.settings_experimental_controls_hint),
+            modifier = Modifier.padding(vertical = 8.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun StickSwitch(label: Int, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(label), Modifier.weight(1f))
+        Switch(checked = enabled, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun StickSlider(label: Int, zone: Float, range: IntRange = 0..30, onChange: (Float) -> Unit) {
+    var percent by remember(zone) { mutableStateOf((zone * 100).roundToInt()) }
+    Text(stringResource(label, percent))
+    Slider(
+        value = percent.toFloat(),
+        onValueChange = { percent = it.roundToInt() },
+        onValueChangeFinished = { onChange(percent / 100f) },
+        valueRange = range.first.toFloat()..range.last.toFloat(),
+        steps = range.last - range.first - 1,
+    )
 }
 
 @Composable

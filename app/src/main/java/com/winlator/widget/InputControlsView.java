@@ -669,12 +669,13 @@ public class InputControlsView extends View {
         gyroInputPriority.setManualMouseMoving(mouseMoveOffset, false);
     }
 
-    private void processJoystickInput(ExternalController controller) {
+    private void processJoystickInput(ExternalController controller, com.winlator.inputcontrols.DirectStickInput direct) {
         ExternalControllerBinding controllerBinding;
         final int[] axes = {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y};
         final float[] values = {controller.state.thumbLX, controller.state.thumbLY, controller.state.thumbRX, controller.state.thumbRY, controller.state.getDPadX(), controller.state.getDPadY()};
 
         for (byte i = 0; i < axes.length; i++) {
+            if (direct != null && direct.ownsAxis(i)) continue;
             // Tuned analog-stick values already include the user's chosen deadzone, so anything
             // non-zero is live input. Untuned legacy profiles and digital hat axes retain the
             // original fixed activation threshold.
@@ -1484,7 +1485,9 @@ public class InputControlsView extends View {
         if (!isEnabled()) return false;
         if (!editMode && profile != null) {
             ExternalController controller = profile.getController(event.getDeviceId());
-            if (controller != null && controller.updateStateFromMotionEvent(event)) {
+            WinHandler handler = xServer != null ? xServer.getWinHandler() : null;
+            com.winlator.inputcontrols.DirectStickInput direct = handler != null ? handler.getDirectSticks(0) : null;
+            if (controller != null && controller.updateStateFromMotionEvent(event, direct)) {
                 ExternalControllerBinding controllerBinding;
                 controllerBinding = controller.getControllerBinding(KeyEvent.KEYCODE_BUTTON_L2);
                 if (controllerBinding != null) handleInputEvent(controllerBinding.getBindingCombo(), controller.state.isPressed(ExternalController.IDX_BUTTON_L2));
@@ -1492,7 +1495,11 @@ public class InputControlsView extends View {
                 controllerBinding = controller.getControllerBinding(KeyEvent.KEYCODE_BUTTON_R2);
                 if (controllerBinding != null) handleInputEvent(controllerBinding.getBindingCombo(), controller.state.isPressed(ExternalController.IDX_BUTTON_R2));
 
-                processJoystickInput(controller);
+                processJoystickInput(controller, direct);
+                if (direct != null) {
+                    handler.sendVirtualGamepadState(profile.getGamepadState());
+                    handler.sendGamepadState();
+                }
                 return true;
             }
         }

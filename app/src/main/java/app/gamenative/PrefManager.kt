@@ -129,6 +129,34 @@ object PrefManager {
         }
     }
 
+    var directUseRight: Boolean
+        get() = getBoolean("direct_use_right", false)
+        set(value) = setPref(booleanPreferencesKey("direct_use_right"), value)
+
+    var directRadius: Float
+        get() = getFloat("direct_radius", 0.5f)
+        set(value) = setFloat("direct_radius", value)
+
+    var directSticks: Boolean
+        get() = getBoolean("direct_sticks", false)
+        set(value) = setPref(booleanPreferencesKey("direct_sticks"), value)
+
+    var directInvertLeft: Boolean
+        get() = getBoolean("direct_invert_left", false)
+        set(value) = setPref(booleanPreferencesKey("direct_invert_left"), value)
+
+    var directInvertRight: Boolean
+        get() = getBoolean("direct_invert_right", false)
+        set(value) = setPref(booleanPreferencesKey("direct_invert_right"), value)
+
+    var directLeftZone: Float
+        get() = getFloat("direct_left_zone", 0.08f)
+        set(value) = setFloat("direct_left_zone", value)
+
+    var directRightZone: Float
+        get() = getFloat("direct_right_zone", 0.08f)
+        set(value) = setFloat("direct_right_zone", value)
+
     fun getBoolean(key: String, defaultValue: Boolean): Boolean =
         getPref(booleanPreferencesKey(key), defaultValue)
 

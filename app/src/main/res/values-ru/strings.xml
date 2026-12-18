@@ -1624,6 +1624,17 @@ https://gamenative.app
     <string name="settings_theme_alternate">Альтернативная</string>
     <string name="settings_theme_default">По умолчанию</string>
     <string name="settings_title">Настройки</string>
+    <string name="settings_tab_general">Основные</string>
+    <string name="settings_tab_experimental">Экспериментальные</string>
+    <string name="quick_menu_experimental">Экспериментальное</string>
+    <string name="direct_sticks">Мышь от стика с возвратом в исходную точку</string>
+    <string name="direct_use_right">Использовать правый стик вместо левого</string>
+    <string name="direct_radius">Радиус движения · %1$d%%</string>
+    <string name="direct_invert_left">Инверсия Y левого стика</string>
+    <string name="direct_invert_right">Инверсия Y правого стика</string>
+    <string name="direct_left_zone">Мёртвая зона левого стика · %1$d%%</string>
+    <string name="direct_right_zone">Мёртвая зона правого стика · %1$d%%</string>
+    <string name="settings_experimental_controls_hint">Переместите курсор тачпадом и отклоните стик. Когда вы отпустите стик, курсор вернётся в точку, где он был до отклонения.</string>
     <string name="shape">Форма</string>
     <string name="shape_restricted">%1$s ограничен формой %2$s</string>
     <string name="shape_subtitle">Визуальный вид</string>

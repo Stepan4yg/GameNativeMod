@@ -1701,6 +1701,7 @@ fun XServerScreen(
 
         val deviceListener = object : InputManager.InputDeviceListener {
             override fun onInputDeviceAdded(deviceId: Int) {
+                ui.xServerView?.getxServer()?.winHandler?.resetDirectSticks(deviceId)
                 controllerManager.onDeviceConnected(deviceId)
                 scanForExternalDevices()
                 val device = InputDevice.getDevice(deviceId) ?: return
@@ -1708,12 +1709,14 @@ fun XServerScreen(
             }
 
             override fun onInputDeviceRemoved(deviceId: Int) {
+                ui.xServerView?.getxServer()?.winHandler?.resetDirectSticks(deviceId)
                 ui.physicalControllerHandler?.onInputDeviceRemoved(deviceId)
                 controllerManager.onDeviceDisconnected(deviceId)
                 scanForExternalDevices()
             }
 
             override fun onInputDeviceChanged(deviceId: Int) {
+                ui.xServerView?.getxServer()?.winHandler?.resetDirectSticks(deviceId)
                 controllerManager.onDeviceConnected(deviceId)
                 scanForExternalDevices()
                 val device = InputDevice.getDevice(deviceId) ?: return
@@ -1721,12 +1724,17 @@ fun XServerScreen(
             }
         }
 
+        val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+            if (!focused) ui.xServerView?.getxServer()?.winHandler?.resetDirectSticks(-1)
+        }
+        view.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
         controllerManager.addOnSlotsChangedListener(slotsChangedListener)
         inputManager.registerInputDeviceListener(deviceListener, null)
         controllerManager.resetSessionActivity()
         scanForExternalDevices()
 
         onDispose {
+            view.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
             inputManager.unregisterInputDeviceListener(deviceListener)
             controllerManager.removeOnSlotsChangedListener(slotsChangedListener)
         }
@@ -2018,6 +2026,8 @@ fun XServerScreen(
                         syncRendererToCurrentLifecycleState()
                         if (event == Lifecycle.Event.ON_RESUME) {
                             ui.xServerView?.getxServer()?.winHandler?.reassertPrimaryController()
+                        } else {
+                            ui.xServerView?.getxServer()?.winHandler?.resetDirectSticks(-1)
                         }
                     }
                     else -> Unit
@@ -3333,6 +3343,14 @@ fun XServerScreen(
             isVisible = ui.showQuickMenu,
             onDismiss = dismissOverlayMenu,
             onItemSelected = onQuickMenuItemSelected,
+            onExperimentalChange = { settings ->
+                if (settings.enabled) ui.physicalControllerHandler?.releaseStickBindings()
+                ui.xServerView?.getxServer()?.winHandler?.configureDirectSticks(
+                    settings.enabled, settings.useRight, settings.radius,
+                    if (settings.useRight) settings.right else settings.left,
+                    if (settings.useRight) settings.invertRight else settings.invertLeft,
+                )
+            },
             renderer = ui.xServerView?.renderer as? VulkanRenderer,
             glRenderer = ui.xServerView?.renderer as? GLRenderer,
             container = container,

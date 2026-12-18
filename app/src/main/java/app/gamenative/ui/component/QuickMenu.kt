@@ -70,6 +70,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.Science
+import app.gamenative.ui.screen.settings.ExperimentalSettings
+import app.gamenative.ui.screen.settings.StickSettings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -159,6 +164,7 @@ object QuickMenuAction {
 
     // html5-only; the wine path never emits these.
     const val EDIT_OVERLAY = 18
+    const val EXPERIMENTAL = 19
 }
 
 private object QuickMenuTab {
@@ -435,6 +441,7 @@ fun QuickMenu(
     lsfg: LsfgQuickMenuState = LsfgQuickMenuState(),
     // html5 hides KEYBOARD / PERFORMANCE_HUD and shows EDIT_OVERLAY instead; also hides the
     // physical-controller tuning gear (stick tuning lives in ExternalController, wine-only).
+    onExperimentalChange: (StickSettings) -> Unit = {},
     isHtml5: Boolean = false,
     onAnimationComplete: (Boolean) -> Unit = {},
     /** Lets the menu open itself when the running game asks for its Steam invite dialog. */
@@ -554,6 +561,14 @@ fun QuickMenu(
         )
         add(
             QuickMenuItem(
+                id = QuickMenuAction.EXPERIMENTAL,
+                icon = Icons.Default.Science,
+                labelResId = R.string.quick_menu_experimental,
+                accentColor = PluviaTheme.colors.accentPurple,
+            )
+        )
+        add(
+            QuickMenuItem(
                 id = QuickMenuAction.TOUCHSCREEN_MODE,
                 icon = Icons.Default.Fingerprint,
                 labelResId = R.string.touchscreen_mode,
@@ -594,6 +609,7 @@ fun QuickMenu(
     // trip a VerifyError at class load (dex methods over 255 registers hit a
     // broken D8 codegen path).
     val inviteMenu = remember(container?.id) { SteamInviteState.createIfAvailable(container) }
+    var showExperimental by rememberSaveable(container?.id) { mutableStateOf(false) }
     var showGyroSettingsDialog by rememberSaveable(container?.id) { mutableStateOf(false) }
     var onScreenControllerSettingsProfile by remember(container?.id) {
         mutableStateOf<ControlsProfile?>(null)
@@ -1277,6 +1293,8 @@ fun QuickMenu(
                                                     onClick = {
                                                         if (item.id == QuickMenuAction.GYRO && gyroMenu != null) {
                                                             gyroMenu.setEnabled(!gyroEnabled)
+                                                        } else if (item.id == QuickMenuAction.EXPERIMENTAL) {
+                                                            showExperimental = true
                                                         } else if (item.id == QuickMenuAction.CONTROL_PROFILES) {
                                                             controlProfileReturnFocusRequester = lastControllerFocusRequester
                                                             showControlProfiles = true
@@ -1333,6 +1351,21 @@ fun QuickMenu(
             }
         }
     }
+    }
+
+    if (showExperimental && isVisible) {
+        AlertDialog(
+            onDismissRequest = { showExperimental = false },
+            title = { Text(stringResource(R.string.quick_menu_experimental)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    ExperimentalSettings(onExperimentalChange)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showExperimental = false }) { Text(stringResource(R.string.done)) }
+            },
+        )
     }
 
     if (showGyroSettingsDialog && gyroMenu != null) {

@@ -2207,6 +2207,17 @@
 
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
+    <string name="settings_tab_general">General</string>
+    <string name="settings_tab_experimental">Experimental</string>
+    <string name="quick_menu_experimental">Experimental</string>
+    <string name="direct_sticks">Stick mouse with return to starting position</string>
+    <string name="direct_use_right">Use right stick instead of left</string>
+    <string name="direct_radius">Cursor radius · %1$d%%</string>
+    <string name="direct_invert_left">Invert left stick Y</string>
+    <string name="direct_invert_right">Invert right stick Y</string>
+    <string name="direct_left_zone">Left dead zone · %1$d%%</string>
+    <string name="direct_right_zone">Right dead zone · %1$d%%</string>
+    <string name="settings_experimental_controls_hint">Move the cursor with the touchpad, then tilt the stick. Release the stick to return the cursor to its starting position.</string>
     <string name="settings_subtitle">Customize your experience</string>
 
     <!-- Contents Install Finish -->

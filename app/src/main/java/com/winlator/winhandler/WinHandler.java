@@ -18,6 +18,7 @@ import com.winlator.core.StringUtils;
 import com.winlator.inputcontrols.ControllerManager;
 import com.winlator.inputcontrols.ControlsProfile;
 import com.winlator.inputcontrols.ExternalController;
+import com.winlator.inputcontrols.DirectStickInput;
 import com.winlator.inputcontrols.GamepadState;
 import com.winlator.inputcontrols.JoyConSupport;
 import com.winlator.inputcontrols.TouchMouse;
@@ -925,7 +926,33 @@ public class WinHandler {
         }
     }
 
+    private volatile DirectStickInput mouseStick;
+
+    public DirectStickInput getDirectSticks(int slot) {
+        // Android can assign a virtual keyboard to Player 1 and the physical pad to a later slot.
+        DirectStickInput input = mouseStick;
+        if (input == null || slot < 0 || slot >= MAX_PLAYERS || controllerManager.isSlotReserved(slot)) return null;
+        return input;
+    }
+
+    public void configureDirectSticks(boolean enabled, boolean right, float radius, float zone, boolean invert) {
+        resetDirectSticks(-1);
+        mouseStick = enabled ? new DirectStickInput(xServer, right, radius, zone, invert) : null;
+    }
+
+    public void resetDirectSticks(int deviceId) {
+        DirectStickInput input = mouseStick;
+        if (input != null) input.reset(deviceId);
+    }
+
     public void start() {
+        app.gamenative.PrefManager prefs = app.gamenative.PrefManager.INSTANCE;
+        if (prefs.getDirectSticks()) {
+            boolean right = prefs.getDirectUseRight();
+            configureDirectSticks(true, right, prefs.getDirectRadius(),
+                    right ? prefs.getDirectRightZone() : prefs.getDirectLeftZone(),
+                    right ? prefs.getDirectInvertRight() : prefs.getDirectInvertLeft());
+        }
         try {
             this.localhost = InetAddress.getLocalHost();
             Context context = activity.getApplicationContext();
@@ -1288,7 +1315,7 @@ public class WinHandler {
                 controller = getControllerFromSlot(slot);
             }
             if (isEventFromController(controller, event.getDeviceId())) {
-                handled = controller.updateStateFromMotionEvent(event);
+                handled = controller.updateStateFromMotionEvent(event, getDirectSticks(slot));
                 if (handled) {
                     sendMemoryFileState(controller, getGamepadBuffer(slot), slot);
                     sendGamepadState();
@@ -1322,7 +1349,7 @@ public class WinHandler {
                 Timber.d("WinHandler.onGenericMotionEvent: adopted controller %s(#%d)", adopted.getName(), adopted.getDeviceId());
             }
         }
-        if (externalController != null && externalController.getDeviceId() == event.getDeviceId() && (handled = this.currentController.updateStateFromMotionEvent(event))) {
+        if (externalController != null && externalController.getDeviceId() == event.getDeviceId() && (handled = this.currentController.updateStateFromMotionEvent(event, getDirectSticks(0)))) {
             if (handled) {
                 sendGamepadState();
                 sendMemoryFileState();

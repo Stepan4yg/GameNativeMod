@@ -358,7 +358,16 @@ public class ExternalController {
     }
 
     public boolean updateStateFromMotionEvent(MotionEvent event) {
-        if (isJoystickDevice(event)) {
+        return processMotion(event, null);
+    }
+
+    public boolean updateStateFromMotionEvent(MotionEvent event, DirectStickInput direct) {
+        return direct == null ? updateStateFromMotionEvent(event) : processMotion(event, direct);
+    }
+
+    private boolean processMotion(MotionEvent event, DirectStickInput direct) {
+        if (isJoystickDevice(event) || (direct != null && event.isFromSource(InputDevice.SOURCE_GAMEPAD)
+                && event.getAction() == MotionEvent.ACTION_MOVE)) {
             if (triggerType == TRIGGER_IS_AXIS && !JoyConSupport.isJoyCon(event.getDevice()))
                 processTriggerButton(event);
             else if (triggerType == TRIGGER_IS_BUTTON && isXboxController())
@@ -366,6 +375,7 @@ public class ExternalController {
             int historySize = event.getHistorySize();
             for (int i = 0; i < historySize; i++) processJoystickInput(event, i);
             processJoystickInput(event, -1);
+            if (direct != null) direct.update(event, state);
             return true;
         }
         return false;

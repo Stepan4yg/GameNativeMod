@@ -87,12 +87,21 @@ class PhysicalControllerHandler(
     private var radialMenuOpenerKeyCode = KeyEvent.KEYCODE_UNKNOWN
     private var radialMenuOpenerDeviceId = UNKNOWN_DEVICE_ID
 
+    fun releaseStickBindings() {
+        releaseActiveAxes(sticksOnly = true)
+        sendGamepadState()
+    }
+
     private fun releaseActiveAxes(
         exceptSource: PhysicalInputSource? = null,
+        sticksOnly: Boolean = false,
         deviceId: Int? = null,
     ) {
         for ((source, bindingCombo) in activeAxisBindings.toList()) {
             if (source == exceptSource || (deviceId != null && source.deviceId != deviceId)) continue
+            if (sticksOnly && source.keyCode !in
+                ExternalControllerBinding.AXIS_RZ_POSITIVE.toInt()..ExternalControllerBinding.AXIS_X_NEGATIVE.toInt()
+            ) continue
             activeAxisBindings.remove(source)
             if (Binding.OPEN_RADIAL_MENU in bindingCombo.bindings) continue
             handleInputEvent(
@@ -280,7 +289,8 @@ class PhysicalControllerHandler(
         if (profile != null) {
             if (radialMenuPressed && !isRadialMenuOpenerDevice(event.deviceId)) return true
             val controller = profile?.getController(event.deviceId)
-            if (controller != null && controller.updateStateFromMotionEvent(event)) {
+            val direct = xServer?.winHandler?.getDirectSticks(0)
+            if (controller != null && controller.updateStateFromMotionEvent(event, direct)) {
                 if (radialMenuPressed) {
                     updateRadialMenuVector(controller)
                     if (radialMenuOpenedFromMotion && !isRadialMenuMotionOpenerPressed(controller)) {
@@ -335,7 +345,7 @@ class PhysicalControllerHandler(
                 }
 
                 // Process analog stick input
-                processJoystickInput(controller, event.deviceId)
+                processJoystickInput(controller, event.deviceId, direct)
 
                 sendGamepadState()
                 return true
@@ -491,7 +501,7 @@ class PhysicalControllerHandler(
      * value while held, and it releases when left.
      * Extracted from InputControlsView.processJoystickInput()
      */
-    private fun processJoystickInput(controller: ExternalController, deviceId: Int) {
+    private fun processJoystickInput(controller: ExternalController, deviceId: Int, direct: com.winlator.inputcontrols.DirectStickInput?) {
         val axes = intArrayOf(
             MotionEvent.AXIS_X,
             MotionEvent.AXIS_Y,
@@ -509,6 +519,7 @@ class PhysicalControllerHandler(
             controller.state.dPadY.toFloat()
         )
         for (i in axes.indices) {
+            if (direct?.ownsAxis(i) == true) continue
             val posKeyCode = ExternalControllerBinding.getKeyCodeForAxis(axes[i], 1.toByte())
             val negKeyCode = ExternalControllerBinding.getKeyCodeForAxis(axes[i], (-1).toByte())
             val positiveSource = PhysicalInputSource(deviceId, posKeyCode)

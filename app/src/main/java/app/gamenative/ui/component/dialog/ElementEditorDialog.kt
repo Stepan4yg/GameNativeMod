@@ -43,6 +43,15 @@ import com.winlator.widget.InputControlsView
 import java.util.Locale
 import kotlin.math.roundToInt
 
+internal fun editableButtonSlots(element: ControlElement): List<Int> = buildList {
+    add(0)
+    // Older profiles can have a simultaneous action, including a radial menu, in slot 1.
+    if (!element.getBindingComboAt(1).isEmpty) add(1)
+    if (!element.isRadialMenuButton) {
+        addAll(ControlElement.BUTTON_LONG_PRESS..ControlElement.BUTTON_SWIPE_LEFT)
+    }
+}
+
 /**
  * Normalise a [Binding]'s [toString] into the short label that appears on
  * on-screen control buttons. Keeping this in one place so the derivation in
@@ -572,11 +581,10 @@ fun ElementEditorDialog(
                                 onClick = {}
                             )
                         } else {
-                            val slots = when {
-                                element.type != ControlElement.Type.BUTTON -> listOf(0, 1, 2, 3)
-                                element.isRadialMenuButton -> listOf(0)
-                                // Slot 1 stays in legacy profiles as a simultaneous action.
-                                else -> listOf(0) + (ControlElement.BUTTON_LONG_PRESS..ControlElement.BUTTON_SWIPE_LEFT)
+                            val slots = if (element.type == ControlElement.Type.BUTTON) {
+                                editableButtonSlots(element)
+                            } else {
+                                listOf(0, 1, 2, 3)
                             }
 
                             for (i in slots) {
@@ -587,6 +595,7 @@ fun ElementEditorDialog(
                                     ControlElement.Type.BUTTON -> {
                                         val label = when (i) {
                                             0 -> R.string.button_short_press
+                                            1 -> R.string.secondary_action
                                             ControlElement.BUTTON_LONG_PRESS -> R.string.gesture_long_press
                                             ControlElement.BUTTON_SWIPE_UP -> R.string.button_swipe_up
                                             ControlElement.BUTTON_SWIPE_RIGHT -> R.string.button_swipe_right

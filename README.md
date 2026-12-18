@@ -1,138 +1,70 @@
-<div align="center">
+# GameNativeMod
 
-# GameNative
+GameNativeMod is a fork of [GameNative](https://github.com/utkarshdalal/GameNative) that adds touch and gamepad controls.
+GameNative runs compatible PC games from Steam, Epic Games, GOG, and Amazon libraries locally on Android and supports cloud saves
+for compatible games.
 
-**Play the PC games you already own — from Steam, Epic and GOG — on your Android device, with cloud saves.**
+[GameNativeMod releases](https://github.com/Stepan4yg/GameNativeMod/releases) · [Upstream GameNative releases](https://github.com/utkarshdalal/GameNative/releases) · [Game compatibility](https://gamenative.app/compatibility)
 
-<a href="https://trendshift.io/repositories/14497" target="_blank"><img src="https://trendshift.io/api/badge/repositories/14497" alt="utkarshdalal%2FGameNative | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+## What this fork adds
 
-<a href="https://www.star-history.com/utkarshdalal/gamenative">
- <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=utkarshdalal/GameNative&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=utkarshdalal/GameNative" />
-  <img alt="Star History Rank" src="https://api.star-history.com/badge?repo=utkarshdalal/GameNative" />
- </picture>
-</a>
+- **Long presses and swipes on on-screen buttons.** In the controls editor, assign separate actions to a short press, a long press,
+  and each of the four swipe directions. A long press triggers after 300 ms. If you assign a long press or swipe, the short press
+  triggers when you release the button. Assigning a swipe disables camera rotation from that button. Existing profiles keep their bindings.
+- **Right-button dragging (experimental).** In the touch gesture settings, enable **Long Press**, select **Right Click** with **Hold**
+  behavior, and turn on **Drag with the right mouse button held (experimental)**. Once the long press triggers, slide your finger to move
+  the pointer while holding down the right mouse button.
+- **Stick-controlled cursor with automatic return (experimental).** Open the **Experimental** tab in Settings or select **Experimental**
+  in the in-game quick menu. The selected stick moves the cursor relative to where it was when you first moved the stick. When the stick
+  returns to center, the cursor returns to that position. You can choose the left or right stick and set the movement radius, dead zone,
+  and vertical inversion.
 
-[![GitHub Release](https://img.shields.io/github/v/release/utkarshdalal/GameNative?style=flat-square&logo=github&label=latest)](https://github.com/utkarshdalal/GameNative/releases/latest)
-[![GitHub stars](https://img.shields.io/github/stars/utkarshdalal/GameNative?style=flat-square&logo=github&color=ffd700)](https://github.com/utkarshdalal/GameNative/stargazers)
-[![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv9%2Finvites%2F2hKv4VfZfE%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&style=flat-square&logo=discord&logoColor=white&label=discord&color=5865F2&suffix=%20members)](https://discord.gg/2hKv4VfZfE)
-[![License](https://img.shields.io/badge/license-GPL%203.0-blue?style=flat-square)](https://github.com/utkarshdalal/GameNative/blob/master/LICENSE)
-[![Membership](https://img.shields.io/badge/ko--fi-membership-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/gamenative)
+## Installation
 
-[**Download**](https://github.com/utkarshdalal/GameNative/releases/download/v1.4.2/gamenative-v1.4.2.apk) · [**Discord**](https://discord.gg/2hKv4VfZfE) · [**Become a member**](https://ko-fi.com/gamenative)
+Download an APK from the [fork's releases page](https://github.com/Stepan4yg/GameNativeMod/releases) if a build is available, or build it
+from source using the instructions below. After installing the APK, open the app, sign in to your store account, and install a game
+from your library.
 
-<video src="https://github.com/user-attachments/assets/95b5397b-908a-44ef-a10a-dac7723580b0" autoplay loop muted playsinline width="100%"></video>
+| Variant | Minimum Android version | APK architectures |
+| --- | --- | --- |
+| Modern | Android 10 (API 29) | `arm64-v8a` |
+| Legacy | Android 8.0 (API 26) | `arm64-v8a`, `armeabi-v7a` |
 
-</div>
+## Build from source
 
----
+You need Git, JDK 17, Android SDK Platform 36, Build Tools 35.0.0, NDK 27.3.13750724, and CMake 3.22.1.
+Open the project in Android Studio or set `sdk.dir` to your Android SDK path in the root `local.properties` file.
 
-GameNative lets you run the PC games in your Steam, Epic and GOG libraries directly on Android — no streaming required. Your saves sync to the cloud, so you can stop on your PC and keep going on your phone.
+Run the following commands in PowerShell.
 
-It's still early. Not every game runs yet, and some need tweaking to play well, but the community is constantly finding and sharing configs that work — and these get applied automatically. You can see if anyone has tried running your game successfully at https://gamenative.app/compatibility.
+```powershell
+git clone https://github.com/Stepan4yg/GameNativeMod.git
+cd GameNativeMod
+git -c core.longpaths=true submodule update --init --recursive
+.\gradlew.bat :app:assembleModernDebug
+```
 
-## What you get
+The Modern debug APK is written to `app/build/outputs/apk/modern/debug/app-modern-debug.apk`.
+For Legacy, run `.\gradlew.bat :app:assembleLegacyDebug`. The APK is written to `app/build/outputs/apk/legacy/debug/app-legacy-debug.apk`.
 
-- Play games you actually own on Steam, Epic, GOG and Amazon
-- Cloud saves that carry over between your PC and your phone
-- Automatically applied known configs, so many games just work out of the box with no tweaking required
-- Controller and touch support, with a custom control editor and on-screen HUD
-- Steam DLC, workshop and branch support
-- Active support over Discord if you need help getting a game running
-- Optimize: games tuned to your device (members)
-- AI help that finds and fixes what's stopping a game from running (members)
+On Linux and macOS, initialize submodules with `git submodule update --init --recursive` and use `./gradlew` for Gradle commands.
 
-## Demo
+To run the unit tests in PowerShell, use the following command.
 
-[TechDweeb](https://www.youtube.com/@TechDweeb) walks through setting up GameNative on an Android handheld in a couple of minutes:
+```powershell
+.\gradlew.bat :app:testModernDebugUnitTest :app:testLegacyDebugUnitTest
+```
 
-<div align="center">
+## GameNative documentation and community
 
-<a href="https://youtu.be/QqIChmAu2_A?si=Ha6xzTQXZA2H8HUN&t=53" target="_blank"><img src="https://github.com/user-attachments/assets/6957e3a1-34ac-41f5-b558-0f1868dbf3d4" alt="Youtube Video" /></a>
+- [FAQ](FAQ.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Privacy policy](PrivacyPolicy/README.md)
+- [Upstream GameNative Discord](https://discord.gg/2hKv4VfZfE)
 
-</div>
-
-## How to use
-
-1. Download the latest release [here](https://downloads.gamenative.app/releases/1.4.2/gamenative-v1.4.2.apk)
-2. Install the APK on your Android device
-3. Log in to your Steam account
-4. Install your game
-5. Hit play and enjoy
-
-## Support
-
-The fastest way to get help is the [Discord server](https://discord.gg/2hKv4VfZfE) — we're 35k+ strong and someone's usually around.
-
-Please **don't** open issues on GitHub; they're closed automatically. Bring it to Discord instead.
-
-[**Become a member**](https://ko-fi.com/gamenative) to get Optimize, AI help and early access builds.
-
-Questions about paid features, or tuning games yourself? See the [FAQ](FAQ.md).
-
-## Contributing
-
-Want to help out? Message us to get into the **#development** channel on [Discord](https://discord.gg/2hKv4VfZfE), or open a thread there. Things we're currently looking for help with live on our [Trello board](https://trello.com/b/vGRkFoAM/open-source-board).
-
-### Fix a game that doesn't work
-
-Every night we publish the list of games that don't run in GameNative, built from real usage data, at [GameNative/gamenative-compat](https://github.com/GameNative/gamenative-compat). Each broken game has [an open issue](https://github.com/GameNative/gamenative-compat/issues?q=is%3Aopen+label%3Adoes-not-work) with the numbers behind it: how many players hit it, what they report, whether the game window ever renders.
-
-If you want to take one on:
-
-1. Pick a game from the list and open its issue. Check the comments to see whether someone is already on it, then leave a comment saying you are taking it.
-2. Work out why it fails. Most fixes land in this repo, in [proton-wine](https://github.com/GameNative/proton-wine), in [FEX](https://github.com/GameNative/FEX), in the GPU driver wrappers or in the per-game config.
-3. Open a pull request in the right repo, then comment on the game's issue with a link to it. Once the fix ships and players start getting the game to run, the issue closes itself.
-
-Own a broken game and want to donate a key so someone can fix it? Email [support@gamenative.app](mailto:support@gamenative.app).
-
-### Building
-
-Most of the time you don't need this — if you just want to play, grab the release above. This is for contributors.
-
-1. After cloning, fetch the submodules (the vendored leveldb and snappy-java are built from them):
-   ```sh
-   git submodule update --init --recursive
-   ```
-2. Build it like any normal Android Studio project. Ask on Discord if you get stuck.
-3. **SteamGridDB API key (optional):** to pull game artwork for custom games, add your key to `local.properties`:
-   ```properties
-   STEAMGRIDDB_API_KEY=your_api_key_here
-   ```
-   You can get one from your [SteamGridDB preferences](https://www.steamgriddb.com/profile/preferences). Without it everything still works — it just won't fetch images.
-
-## Analytics & privacy
-
-GameNative uses [PostHog](https://posthog.com) for anonymous analytics. No personal information is ever collected — no names, emails, IPs or device identifiers.
-
-**Always collected**, to improve game compatibility:
-- Game launch, close and exit events (game name, store, session length, average FPS, container config)
-- Game install, cancel and uninstall events
-
-This is how we figure out which games work, how well they run, and which configs to apply automatically for the next person. It can't identify you.
-
-**Optional**, and switchable under *Settings → Info → Usage Analytics*:
-- Feature usage (on-screen keyboard, controller, HUD, control editor)
-- Login success/failure events
-- Recommendation interactions
-- App lifecycle events (foreground/background)
-- Cloud sync events
-
-The full [Privacy Policy](PrivacyPolicy/README.md) has the details.
-
-## Sponsors
-
-GameNative is sponsored by [CodeRabbit](https://coderabbit.link/gnative).
-
-[![Star History Chart](https://star-history.dera.page/svg?repos=utkarshdalal/GameNative&type=Date&theme=dark)](https://star-history.dera.page/#utkarshdalal/GameNative&Date)
+AI tools assisted in the development of this fork.
 
 ## License
 
-[GPL 3.0](https://github.com/utkarshdalal/GameNative/blob/master/LICENSE).
-
-See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for attributions, copyleft source offers, and notices about third-party and proprietary components bundled with the app.
-
----
-
-**Disclaimer:** This software is meant for playing games that you legally own. Don't use it for piracy or anything else illegal. The maintainer takes no responsibility for misuse.
+GameNative was developed by the upstream GameNative team and its contributors. The code is licensed under the [GNU GPL v3](LICENSE).
+See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for information about third-party components.

@@ -193,6 +193,16 @@ fun TouchGestureSettingsDialog(
                         currentBehavior = config.longPressMouseBehavior,
                         onBehaviorSelected = { config = config.copy(longPressMouseBehavior = it) },
                     )
+                    if (!showHtml5Extras && config.longPressAction == TouchGestureConfig.ACTION_RIGHT_CLICK &&
+                        config.longPressMouseBehavior == TouchGestureConfig.MOUSE_BEHAVIOR_HOLD
+                    ) {
+                        SettingsSwitch(
+                            colors = settingsTileColorsAlt(),
+                            title = { Text(stringResource(R.string.gesture_long_press_right_drag)) },
+                            state = config.longPressRightDragEnabled,
+                            onCheckedChange = { config = config.copy(longPressRightDragEnabled = it) },
+                        )
+                    }
                     DelayTextField(
                         label = stringResource(R.string.gesture_long_press_delay),
                         value = config.longPressDelay,

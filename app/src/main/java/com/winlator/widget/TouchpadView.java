@@ -983,7 +983,11 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
         int x = (int) pt[0];
         int y = (int) pt[1];
 
-        if (holdMouseButtonTouchActive) {
+        // The long press already pressed RMB. Move without starting a second drag.
+        boolean draggingWithRightHold = longPressTriggered && longPressActionHeld
+                && gestureConfig.getLongPressRightDragEnabled()
+                && TouchGestureConfig.ACTION_RIGHT_CLICK.equals(gestureConfig.getLongPressAction());
+        if (holdMouseButtonTouchActive || draggingWithRightHold) {
             float rawX = event.getX(pointerIndex);
             float rawY = event.getY(pointerIndex);
             if (useRelativeMouseDragMovement()) {
@@ -996,7 +1000,7 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
             return;
         }
 
-        // If long press already triggered, ignore movement (right-click already sent)
+        // Other long-press actions still consume the gesture.
         if (longPressTriggered) return;
 
         // Measure raw finger travel from initial touch point

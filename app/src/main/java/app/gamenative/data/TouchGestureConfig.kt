@@ -24,6 +24,7 @@ data class TouchGestureConfig(
     val longPressAction: String = ACTION_RIGHT_CLICK,
     val longPressMouseBehavior: String = MOUSE_BEHAVIOR_HOLD,
     val longPressDelay: Int = DEFAULT_DELAY_MS,
+    val longPressRightDragEnabled: Boolean = false,
 
     // 4. Double-Tap — fixed action: Double Left Click
     val doubleTapEnabled: Boolean = true,
@@ -98,6 +99,7 @@ data class TouchGestureConfig(
             put(KEY_LONG_PRESS_ACTION, longPressAction)
             put(KEY_LONG_PRESS_MOUSE_BEHAVIOR, longPressMouseBehavior)
             put(KEY_LONG_PRESS_DELAY, longPressDelay)
+            put(KEY_LONG_PRESS_RIGHT_DRAG_ENABLED, longPressRightDragEnabled)
             put(KEY_DOUBLE_TAP_ENABLED, doubleTapEnabled)
             put(KEY_DOUBLE_TAP_DELAY, doubleTapDelay)
             put(KEY_TWO_FINGER_DRAG_ENABLED, twoFingerDragEnabled)
@@ -191,6 +193,7 @@ data class TouchGestureConfig(
         private const val KEY_LONG_PRESS_ACTION = "longPressAction"
         private const val KEY_LONG_PRESS_MOUSE_BEHAVIOR = "longPressMouseBehavior"
         private const val KEY_LONG_PRESS_DELAY = "longPressDelay"
+        private const val KEY_LONG_PRESS_RIGHT_DRAG_ENABLED = "longPressRightDragEnabled"
         private const val KEY_DOUBLE_TAP_ENABLED = "doubleTapEnabled"
         private const val KEY_DOUBLE_TAP_DELAY = "doubleTapDelay"
         private const val KEY_TWO_FINGER_DRAG_ENABLED = "twoFingerDragEnabled"
@@ -265,6 +268,7 @@ data class TouchGestureConfig(
                         obj.optString(KEY_LONG_PRESS_MOUSE_BEHAVIOR, MOUSE_BEHAVIOR_HOLD)
                     ),
                     longPressDelay = obj.optInt(KEY_LONG_PRESS_DELAY, DEFAULT_DELAY_MS),
+                    longPressRightDragEnabled = obj.optBoolean(KEY_LONG_PRESS_RIGHT_DRAG_ENABLED, false),
                     doubleTapEnabled = obj.optBoolean(KEY_DOUBLE_TAP_ENABLED, true),
                     doubleTapDelay = obj.optInt(KEY_DOUBLE_TAP_DELAY, DEFAULT_DELAY_MS),
                     twoFingerDragEnabled = obj.optBoolean(KEY_TWO_FINGER_DRAG_ENABLED, true),

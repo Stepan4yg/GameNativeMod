@@ -614,6 +614,7 @@
     <string name="gesture_hold_mouse_button_while_touching">Удерживать кнопку мыши при касании</string>
     <string name="gesture_mouse_button_label">Кнопка мыши</string>
     <string name="gesture_long_press">Долгое нажатие</string>
+    <string name="gesture_long_press_right_drag">Перетаскивание с зажатой ПКМ (экспериментально)</string>
     <string name="gesture_long_press_delay">Задержка долгого нажатия (мс)</string>
     <string name="gesture_pan_arrow_keys">Клавиши со стрелками</string>
     <string name="gesture_pan_inverted_arrow_keys">Инвертированные стрелки</string>

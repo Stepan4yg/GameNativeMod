@@ -1177,6 +1177,7 @@
     <string name="gesture_hold_mouse_button_while_touching">Hold Mouse Button While Touching</string>
     <string name="gesture_mouse_button_label">Mouse Button</string>
     <string name="gesture_long_press">Long Press</string>
+    <string name="gesture_long_press_right_drag">Drag with the right mouse button held (experimental)</string>
     <string name="gesture_long_press_delay">Long Press Delay (ms)</string>
     <string name="gesture_double_tap">Double-Tap</string>
     <string name="gesture_double_tap_subtitle">Double Left Click</string>

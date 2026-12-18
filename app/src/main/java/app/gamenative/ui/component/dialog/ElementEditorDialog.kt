@@ -572,18 +572,28 @@ fun ElementEditorDialog(
                                 onClick = {}
                             )
                         } else {
-                            val bindingCount = when (element.type) {
-                                ControlElement.Type.BUTTON -> 2
-                                else -> 4
+                            val slots = when {
+                                element.type != ControlElement.Type.BUTTON -> listOf(0, 1, 2, 3)
+                                element.isRadialMenuButton -> listOf(0)
+                                // Slot 1 stays in legacy profiles as a simultaneous action.
+                                else -> listOf(0) + (ControlElement.BUTTON_LONG_PRESS..ControlElement.BUTTON_SWIPE_LEFT)
                             }
 
-                            for (i in 0 until bindingCount) {
+                            for (i in slots) {
                                 val binding = element.getBindingComboAt(i)
                                 val bindingName = binding.toString()
 
                                 val slotLabel = when (element.type) {
                                     ControlElement.Type.BUTTON -> {
-                                        stringResource(if (i == 0) R.string.primary_action else R.string.secondary_action)
+                                        val label = when (i) {
+                                            0 -> R.string.button_short_press
+                                            ControlElement.BUTTON_LONG_PRESS -> R.string.gesture_long_press
+                                            ControlElement.BUTTON_SWIPE_UP -> R.string.button_swipe_up
+                                            ControlElement.BUTTON_SWIPE_RIGHT -> R.string.button_swipe_right
+                                            ControlElement.BUTTON_SWIPE_DOWN -> R.string.button_swipe_down
+                                            else -> R.string.button_swipe_left
+                                        }
+                                        stringResource(label)
                                     }
                                     ControlElement.Type.D_PAD,
                                     ControlElement.Type.STICK -> {
@@ -620,7 +630,9 @@ fun ElementEditorDialog(
                             // Helper text for buttons
                             if (element.type == ControlElement.Type.BUTTON) {
                                 Text(
-                                    text = stringResource(R.string.button_slots_help),
+                                    text = stringResource(
+                                        if (element.isRadialMenuButton) R.string.button_radial_help else R.string.button_gestures_help,
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.padding(16.dp)
                                 )

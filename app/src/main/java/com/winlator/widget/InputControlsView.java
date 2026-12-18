@@ -1008,7 +1008,7 @@ public class InputControlsView extends View {
         commitGamepadState();
     }
 
-    private void commitGamepadState() {
+    public void commitGamepadState() {
         if (xServer == null || profile == null) return;
         WinHandler winHandler = xServer.getWinHandler();
         if (winHandler != null) {
@@ -1376,7 +1376,7 @@ public class InputControlsView extends View {
                 handled = true;
                 if (allowButtonLookThrough
                         && element.getType() == ControlElement.Type.BUTTON
-                        && element.isShooterLookThrough()) {
+                        && !element.hasButtonSwipes() && element.isShooterLookThrough()) {
                     startPendingButtonLookPointer(pointerId, x, y, element);
                 }
                 break;
@@ -1586,7 +1586,7 @@ public class InputControlsView extends View {
                             if (event.getToolType(actionIndex) == MotionEvent.TOOL_TYPE_FINGER
                                     && element.getType() == ControlElement.Type.BUTTON
                                     && !touchscreenMode
-                                    && element.isLookThrough()) {
+                                    && !element.hasButtonSwipes() && element.isLookThrough()) {
                                 lookThroughCandidate = true;
                             }
                         }
@@ -1687,7 +1687,9 @@ public class InputControlsView extends View {
                             handled = true;
                         }
                     }
-                    for (ControlElement element : profile.getElements()) if (element.handleTouchUp(pointerId)) handled = true;
+                    for (ControlElement element : profile.getElements()) {
+                        if (element.handleTouchUp(pointerId, event.getX(actionIndex), event.getY(actionIndex))) handled = true;
+                    }
                     if (touchpadView != null && touchpadPointers.get(pointerId)) touchpadView.onTouchEvent(event);
                     lookThroughPointerState.release(pointerId);
                     touchpadPointers.delete(pointerId);

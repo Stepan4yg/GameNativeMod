@@ -723,6 +723,13 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
                     BindingCombo binding = BindingCombo.fromJsonValue(bindingsJSONArray.get(j));
                     element.setBindingComboAt(j, binding);
                     if (!binding.isGamepadOnly()) hasGamepadBinding = false;
+                    // Gesture slots are sparse and may mix keyboard and controller actions.
+                    if (element.getType() == ControlElement.Type.BUTTON && j >= ControlElement.BUTTON_LONG_PRESS
+                            && j <= ControlElement.BUTTON_SWIPE_LEFT) {
+                        for (Binding action : binding.getBindings()) {
+                            if (action.isGamepad()) virtualGamepad = true;
+                        }
+                    }
                 }
 
                 if (!virtualGamepad && hasGamepadBinding) virtualGamepad = true;

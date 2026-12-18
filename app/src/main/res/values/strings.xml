@@ -577,6 +577,13 @@
     <string name="direction_left">Left</string>
     <string name="mouse_suffix"> (Mouse)</string>
     <string name="slot_number">Slot %1$d</string>
+    <string name="button_short_press">Short press</string>
+    <string name="button_swipe_up">Swipe up</string>
+    <string name="button_swipe_right">Swipe right</string>
+    <string name="button_swipe_down">Swipe down</string>
+    <string name="button_swipe_left">Swipe left</string>
+    <string name="button_gestures_help">Assign a hold or swipe to trigger short presses on release. Hold for 300 ms or swipe to keep the chosen action active until release. Swipes disable camera movement on this button.</string>
+    <string name="button_radial_help">The radial menu uses this button’s gestures. Remove the menu binding to configure other gestures.</string>
     <string name="button_slots_help">Buttons support up to 2 bindings: primary (press) and secondary (long press)</string>
     <string name="properties">Properties</string>
     <string name="position">Position</string>

@@ -240,6 +240,13 @@
     <string name="button_r3">R3 (клик правого джойстика)</string>
     <string name="button_select">Select / View / Share</string>
     <string name="button_settings">Настройки кнопок</string>
+    <string name="button_short_press">Короткое нажатие</string>
+    <string name="button_swipe_up">Свайп вверх</string>
+    <string name="button_swipe_right">Свайп вправо</string>
+    <string name="button_swipe_down">Свайп вниз</string>
+    <string name="button_swipe_left">Свайп влево</string>
+    <string name="button_gestures_help">Если назначено удержание или свайп, короткое нажатие срабатывает при отпускании. Удерживайте 300 мс или сделайте свайп — действие останется активным до отпускания. Свайпы отключают поворот камеры с этой кнопки.</string>
+    <string name="button_radial_help">Жесты этой кнопки используются для кругового меню. Уберите привязку меню, чтобы настроить другие жесты.</string>
     <string name="button_slots_help">Кнопки поддерживают до 2 привязок: первичная (нажатие) и вторичная (долгое нажатие)</string>
     <string name="button_start">Start / Options</string>
     <string name="button_toggleable">Переключаемая</string>

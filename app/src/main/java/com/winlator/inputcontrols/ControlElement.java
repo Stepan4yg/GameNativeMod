@@ -86,6 +86,14 @@ public class ControlElement {
     private short x;
     private short y;
     private boolean selected = false;
+    // Keep both simultaneous actions and spare directional slots 2 and 3 in older profiles.
+    public static final int BUTTON_LONG_PRESS = 4;
+    public static final int BUTTON_SWIPE_UP = 5;
+    public static final int BUTTON_SWIPE_RIGHT = 6;
+    public static final int BUTTON_SWIPE_DOWN = 7;
+    public static final int BUTTON_SWIPE_LEFT = 8;
+    private ButtonGesture buttonGesture;
+
     private boolean toggleSwitch = false;
     private boolean scrollLocked = false;
     private int currentPointerId = -1;
@@ -1281,7 +1289,7 @@ public class ControlElement {
         return toggleSwitch && !isGyroModifierControl();
     }
 
-    private boolean isRadialMenuButton() {
+    public boolean isRadialMenuButton() {
         return type == Type.BUTTON &&
                 (getBindingComboAt(0).contains(Binding.OPEN_RADIAL_MENU) ||
                         getBindingComboAt(1).contains(Binding.OPEN_RADIAL_MENU));
@@ -1322,8 +1330,98 @@ public class ControlElement {
         Arrays.fill(stickDirections, false);
     }
 
+    public boolean hasButtonSwipes() {
+        if (type != Type.BUTTON || isRadialMenuButton()) return false;
+        for (int i = BUTTON_SWIPE_UP; i <= BUTTON_SWIPE_LEFT; i++) {
+            if (!getBindingComboAt(i).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private Runnable pendingRelease;
+
+    private void releasePendingPress() {
+        if (pendingRelease == null) return;
+        inputControlsView.removeCallbacks(pendingRelease);
+        pendingRelease.run();
+    }
+
+    // Leave a tap visible to games that poll the virtual controller once per frame.
+    private void scheduleRelease(int slot) {
+        pendingRelease = () -> {
+            pendingRelease = null;
+            handleBindingInputEvent(slot, false);
+            if (slot == 0) handleBindingInputEvent(1, false);
+            inputControlsView.commitGamepadState();
+        };
+        inputControlsView.postDelayed(pendingRelease, 50L);
+    }
+
+    private final class ButtonGesture implements Runnable {
+        final float startX, startY, threshold;
+        final boolean swipes;
+        int activeSlot = -1;
+        boolean radial;
+        boolean activatedOnUp;
+
+        ButtonGesture(float x, float y) {
+            startX = x;
+            startY = y;
+            swipes = hasButtonSwipes();
+            threshold = 32f * inputControlsView.getResources().getDisplayMetrics().density;
+        }
+
+        @Override
+        public void run() {
+            if (buttonGesture == this && activeSlot == -1) {
+                activate(BUTTON_LONG_PRESS, startX, startY);
+                inputControlsView.commitGamepadState();
+            }
+        }
+
+        void activate(int slot, float x, float y) {
+            activeSlot = slot;
+            radial = getBindingComboAt(slot).contains(Binding.OPEN_RADIAL_MENU);
+            if (radial) inputControlsView.handleRadialMenuTouchDown(currentPointerId, x, y);
+            else if (!getBindingComboAt(slot).isEmpty()) handleBindingInputEvent(slot, true);
+        }
+
+        void move(float x, float y) {
+            if (radial) inputControlsView.handleRadialMenuTouchMove(currentPointerId, x, y);
+            if (!swipes || activeSlot != -1) return;
+            float dx = x - startX;
+            float dy = y - startY;
+            if (dx * dx + dy * dy < threshold * threshold) return;
+            int slot = Math.abs(dx) > Math.abs(dy)
+                    ? (dx > 0 ? BUTTON_SWIPE_RIGHT : BUTTON_SWIPE_LEFT)
+                    : (dy > 0 ? BUTTON_SWIPE_DOWN : BUTTON_SWIPE_UP);
+            // Even an unassigned swipe consumes the tap.
+            activate(slot, x, y);
+        }
+
+        void finish(boolean commit) {
+            inputControlsView.removeCallbacks(this);
+            buttonGesture = null;
+            if (radial) inputControlsView.handleRadialMenuTouchUp(currentPointerId, commit);
+            else if (activeSlot != -1) {
+                if (!getBindingComboAt(activeSlot).isEmpty()) {
+                    if (activatedOnUp) scheduleRelease(activeSlot);
+                    else handleBindingInputEvent(activeSlot, false);
+                }
+            }
+            else if (commit) {
+                boolean toggle = usesToggleSwitch();
+                if (toggle) selected = !selected;
+                handleBindingInputEvent(0, !toggle || selected);
+                handleBindingInputEvent(1, !toggle || selected);
+                if (!toggle) scheduleRelease(0);
+            }
+        }
+    }
+
     public boolean handleTouchDown(int pointerId, float x, float y) {
         if (currentPointerId == -1 && containsPoint(x, y)) {
+            releasePendingPress();
             currentPointerId = pointerId;
             currentPointerActivatedButtonBindings = false;
             inputControlsView.invalidate();
@@ -1331,6 +1429,12 @@ public class ControlElement {
                 if (isRadialMenuButton()) {
                     inputControlsView.handleRadialMenuTouchDown(pointerId, x, y);
                     inputControlsView.invalidate();
+                    return true;
+                }
+                boolean longPress = !getBindingComboAt(BUTTON_LONG_PRESS).isEmpty();
+                if (longPress || hasButtonSwipes()) {
+                    buttonGesture = new ButtonGesture(x, y);
+                    if (longPress) inputControlsView.postDelayed(buttonGesture, BUTTON_MIN_TIME_TO_KEEP_PRESSED);
                     return true;
                 }
                 if (isKeepButtonPressedAfterMinTime()) touchTime = System.currentTimeMillis();
@@ -1369,6 +1473,7 @@ public class ControlElement {
         }
 
         if (pointerId == currentPointerId && (type == Type.BUTTON || type == Type.SHOOTER_MODE)) {
+            if (buttonGesture != null) buttonGesture.move(x, y);
             return true;
         }
 
@@ -1585,7 +1690,21 @@ public class ControlElement {
         else return false;
     }
 
+    public boolean handleTouchUp(int pointerId, float x, float y) {
+        if (pointerId == currentPointerId && buttonGesture != null) {
+            buttonGesture.activatedOnUp = buttonGesture.activeSlot == -1;
+            buttonGesture.move(x, y);
+        }
+        return handleTouchUp(pointerId);
+    }
+
     public boolean handleTouchUp(int pointerId) {
+        if (pointerId == currentPointerId && buttonGesture != null) {
+            buttonGesture.finish(true);
+            currentPointerId = -1;
+            inputControlsView.invalidate();
+            return true;
+        }
         if (pointerId == currentPointerId) {
             if (radialMenuTouchActive) {
                 radialMenuTouchActive = false;
@@ -1654,9 +1773,11 @@ public class ControlElement {
     }
 
     public boolean cancelTouch() {
+        releasePendingPress();
         if (currentPointerId == -1) return false;
 
-        if (radialMenuTouchActive || isRadialMenuButton()) {
+        if (buttonGesture != null) buttonGesture.finish(false);
+        else if (radialMenuTouchActive || isRadialMenuButton()) {
             if (radialMenuTouchActive) releaseActiveDirectionalStates();
             radialMenuTouchActive = false;
             inputControlsView.handleRadialMenuTouchUp(currentPointerId, false);

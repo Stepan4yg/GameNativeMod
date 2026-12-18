@@ -70,10 +70,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.Science
-import app.gamenative.ui.screen.settings.ExperimentalSettings
+import app.gamenative.ui.component.dialog.ExperimentalSettingsDialog
 import app.gamenative.ui.screen.settings.StickSettings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -1354,17 +1352,9 @@ fun QuickMenu(
     }
 
     if (showExperimental && isVisible) {
-        AlertDialog(
-            onDismissRequest = { showExperimental = false },
-            title = { Text(stringResource(R.string.quick_menu_experimental)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    ExperimentalSettings(onExperimentalChange)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showExperimental = false }) { Text(stringResource(R.string.done)) }
-            },
+        ExperimentalSettingsDialog(
+            onDismiss = { showExperimental = false },
+            onChange = onExperimentalChange,
         )
     }
 

@@ -39,6 +39,7 @@ import app.gamenative.ui.component.settings.SettingsMenuLink
 import app.gamenative.ui.component.settings.SettingsSwitch
 import com.winlator.inputcontrols.BindingCombo
 import com.winlator.inputcontrols.ControlElement
+import com.winlator.inputcontrols.TrackpadHaptics
 import com.winlator.widget.InputControlsView
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -105,6 +106,7 @@ fun ElementEditorDialog(
 
     // Track if there are unsaved changes
     var hasUnsavedChanges by remember { mutableStateOf(false) }
+    var trackpadHaptics by remember(element) { mutableStateOf(element.trackpadHaptics) }
     var showExitConfirmation by remember { mutableStateOf(false) }
 
     // Get the display text (either custom text or binding-based text)
@@ -271,6 +273,10 @@ fun ElementEditorDialog(
             element.setTypeWithoutReset(selectedType)
         }
         element.setShape(currentShape)
+
+        if (selectedType == ControlElement.Type.TRACKPAD) {
+            element.trackpadHaptics = trackpadHaptics
+        }
 
         if (selectedType == ControlElement.Type.SHOOTER_MODE) {
             element.shooterMovementType = movementTypeOptions[currentMovementTypeIndex]
@@ -647,6 +653,13 @@ fun ElementEditorDialog(
                                 )
                             }
                         }
+                    }
+                }
+
+                if (types[currentTypeIndex] == ControlElement.Type.TRACKPAD) {
+                    TrackpadHapticSettings(trackpadHaptics) {
+                        trackpadHaptics = it
+                        hasUnsavedChanges = true
                     }
                 }
 
@@ -1500,9 +1513,44 @@ private fun VirtualControlPresets(
     }
 }
 
-/**
- * Preset types for virtual control bindings
- */
+@Composable
+private fun TrackpadHapticSettings(settings: TrackpadHaptics, onChange: (TrackpadHaptics) -> Unit) {
+    SettingsGroup(title = { Text(stringResource(R.string.trackpad_feedback)) }) {
+        SettingsSwitch(
+            colors = settingsTileColors(),
+            title = { Text(stringResource(R.string.trackpad_vibration)) },
+            subtitle = { Text(stringResource(R.string.trackpad_vibration_hint)) },
+            state = settings.enabled,
+            onCheckedChange = { onChange(settings.copy(enabled = it)) },
+        )
+        if (settings.enabled) {
+            val duration = TrackpadHaptics.DURATION
+            SettingsSliderBlock(
+                title = stringResource(R.string.trackpad_pulse_duration),
+                subtitle = stringResource(R.string.trackpad_duration_hint),
+                value = settings.durationMs.toFloat(),
+                valueRange = duration.first.toFloat()..duration.last.toFloat(),
+                valueText = stringResource(R.string.gyro_milliseconds_value, settings.durationMs),
+                steps = duration.last - duration.first - 1,
+                onValueChange = { onChange(settings.copy(durationMs = it.roundToInt())) },
+                compact = true,
+            )
+            val intensity = TrackpadHaptics.INTENSITY
+            SettingsSliderBlock(
+                title = stringResource(R.string.vibration_intensity),
+                subtitle = stringResource(R.string.trackpad_intensity_hint),
+                value = settings.intensity.toFloat(),
+                valueRange = intensity.first.toFloat()..intensity.last.toFloat(),
+                valueText = stringResource(R.string.gyro_percent_value, settings.intensity),
+                steps = intensity.last - intensity.first - 1,
+                onValueChange = { onChange(settings.copy(intensity = it.roundToInt())) },
+                compact = true,
+            )
+        }
+    }
+}
+
+/** Preset types for virtual control bindings. */
 private enum class VirtualPresetType {
     WASD, ARROW_KEYS, MOUSE_MOVE, DPAD, LEFT_STICK, RIGHT_STICK
 }

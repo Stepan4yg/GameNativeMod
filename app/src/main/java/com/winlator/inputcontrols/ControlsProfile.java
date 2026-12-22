@@ -690,6 +690,9 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
                 }
                 element.setShape(ControlElement.Shape.valueOf(elementJSONObject.getString("shape")));
                 element.setToggleSwitch(elementJSONObject.getBoolean("toggleSwitch"));
+                if (element.getType() == ControlElement.Type.TRACKPAD) {
+                    element.setTrackpadHaptics(TrackpadHaptics.fromJson(elementJSONObject));
+                }
                 double sourceX = elementJSONObject.getDouble("x");
                 double sourceY = elementJSONObject.getDouble("y");
                 float sourceScale = (float)elementJSONObject.getDouble("scale");

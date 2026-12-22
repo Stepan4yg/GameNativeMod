@@ -1164,6 +1164,12 @@ https://gamenative.app
     <string name="quick_presets">Быстрые предустановки</string>
     <string name="range_1_to_0">1 – 0</string>
     <string name="range_a_to_z">A – Z</string>
+    <string name="trackpad_feedback">Отклик трекпада</string>
+    <string name="trackpad_vibration">Вибрация при движении</string>
+    <string name="trackpad_vibration_hint">Короткие импульсы при движении пальца по этому трекпаду.</string>
+    <string name="trackpad_pulse_duration">Длительность импульса</string>
+    <string name="trackpad_duration_hint">Короткие импульсы ощущаются как лёгкие постукивания.</string>
+    <string name="trackpad_intensity_hint">Если устройство не поддерживает регулировку силы вибрации, используется системная интенсивность.</string>
     <string name="range_button_settings">Настройки кнопки диапазона</string>
     <string name="range_end">Конец диапазона</string>
     <string name="range_f1_to_f12">F1 – F12</string>

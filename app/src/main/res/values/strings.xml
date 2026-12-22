@@ -529,6 +529,12 @@
     <string name="bindings">Bindings</string>
     <string name="bindings_auto_generated">Bindings (Auto-generated)</string>
     <string name="bindings_auto_generated_subtitle">Range button bindings are automatically generated</string>
+    <string name="trackpad_feedback">Trackpad feedback</string>
+    <string name="trackpad_vibration">Vibrate on movement</string>
+    <string name="trackpad_vibration_hint">Feel short pulses as you slide your finger across this trackpad.</string>
+    <string name="trackpad_pulse_duration">Pulse duration</string>
+    <string name="trackpad_duration_hint">Shorter pulses feel like light taps.</string>
+    <string name="trackpad_intensity_hint">Devices without amplitude control use the system vibration strength.</string>
     <string name="range_button_settings">Range Button Settings</string>
     <string name="range_type">Key Range</string>
     <string name="range_type_subtitle">Which set of keys to cycle through</string>

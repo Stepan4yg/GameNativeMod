@@ -8,6 +8,7 @@ import android.graphics.PointF;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
+import android.os.SystemClock;
 
 import androidx.core.graphics.ColorUtils;
 
@@ -114,6 +115,8 @@ public class ControlElement {
     private CubicBezierInterpolator interpolator;
     private final MouseDeltaAccumulator trackpadCursorX = new MouseDeltaAccumulator();
     private final MouseDeltaAccumulator trackpadCursorY = new MouseDeltaAccumulator();
+    private TrackpadHaptics trackpadHaptics = TrackpadHaptics.DEFAULT;
+    private TrackpadPulse trackpadPulse;
     private Object touchTime;
     private String shooterMovementType = "wasd";
     private String shooterLookType = "mouse";
@@ -149,7 +152,17 @@ public class ControlElement {
         }
     }
 
-    private void resetTrackpadCursorRemainders() {
+    public TrackpadHaptics getTrackpadHaptics() {
+        return trackpadHaptics;
+    }
+
+    public void setTrackpadHaptics(TrackpadHaptics settings) {
+        trackpadHaptics = settings;
+        trackpadPulse = null;
+    }
+
+    private void resetTrackpadGesture() {
+        trackpadPulse = null;
         trackpadCursorX.reset();
         trackpadCursorY.reset();
     }
@@ -1224,6 +1237,7 @@ public class ControlElement {
             elementJSONObject.put("x", (float)x / Math.max(1, maxWidth));
             elementJSONObject.put("y", (float)y / Math.max(1, maxHeight));
             elementJSONObject.put("toggleSwitch", toggleSwitch);
+            if (type == Type.TRACKPAD) trackpadHaptics.writeTo(elementJSONObject);
             elementJSONObject.put("text", text);
             elementJSONObject.put("iconId", Byte.toUnsignedInt(iconId));
 
@@ -1456,7 +1470,10 @@ public class ControlElement {
             }
             else {
                 if (type == Type.TRACKPAD) {
-                    resetTrackpadCursorRemainders();
+                    resetTrackpadGesture();
+                    if (trackpadHaptics.getEnabled()) {
+                        trackpadPulse = trackpadHaptics.begin(inputControlsView.getContext(), x, y);
+                    }
                     if (currentPosition == null) currentPosition = new PointF();
                     currentPosition.set(x, y);
                 }
@@ -1484,6 +1501,7 @@ public class ControlElement {
             TouchpadView touchpadView =  inputControlsView.getTouchpadView();
 
             if (type == Type.TRACKPAD) {
+                if (trackpadPulse != null) trackpadPulse.move(x, y, SystemClock.uptimeMillis());
                 if (currentPosition == null) currentPosition = new PointF();
                 float[] deltaPoint = touchpadView.computeDeltaPoint(currentPosition.x, currentPosition.y, x, y);
                 deltaX = deltaPoint[0];
@@ -1749,7 +1767,7 @@ public class ControlElement {
             else if (type == Type.RANGE_BUTTON || type == Type.D_PAD || type == Type.STICK || type == Type.TRACKPAD) {
                 releaseActiveDirectionalStates();
 
-                if (type == Type.TRACKPAD) resetTrackpadCursorRemainders();
+                if (type == Type.TRACKPAD) resetTrackpadGesture();
 
                 if (type == Type.RANGE_BUTTON) {
                     scroller.handleTouchUp();
@@ -1793,7 +1811,7 @@ public class ControlElement {
         }
         else if (type == Type.RANGE_BUTTON || type == Type.D_PAD || type == Type.STICK || type == Type.TRACKPAD) {
             releaseActiveDirectionalStates();
-            if (type == Type.TRACKPAD) resetTrackpadCursorRemainders();
+            if (type == Type.TRACKPAD) resetTrackpadGesture();
             if (type == Type.RANGE_BUTTON) scroller.cancelTouch();
             currentPosition = null;
         }

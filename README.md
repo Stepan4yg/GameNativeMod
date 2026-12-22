@@ -8,6 +8,9 @@ for compatible games.
 
 ## What this fork adds
 
+- **Trackpad vibration.** Edit an on-screen **Trackpad** and enable **Vibrate on movement** to feel short pulses while sliding
+  your finger. Each trackpad stores its own pulse duration and intensity. Vibration is off by default. Devices without amplitude
+  control use the system vibration strength.
 - **Long presses and swipes on on-screen buttons.** In the controls editor, assign separate actions to a short press, a long press,
   and each of the four swipe directions. A long press triggers after 300 ms. If you assign a long press or swipe, the short press
   triggers when you release the button. Assigning a swipe disables camera rotation from that button. Existing profiles keep their bindings.

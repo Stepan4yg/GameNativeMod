@@ -14,6 +14,7 @@ import com.winlator.inputcontrols.ControlElement
 import com.winlator.inputcontrols.ControlsProfile
 import com.winlator.inputcontrols.InputControlsManager
 import com.winlator.inputcontrols.RadialMenu
+import com.winlator.inputcontrols.TrackpadHaptics
 import com.winlator.xenvironment.ImageFs
 import java.io.File
 import java.io.IOException
@@ -764,6 +765,9 @@ object ControlProfileService {
             }
             optionalInt(element, "orientation", 0, 1)
             optionalBoolean(element, "scrollLocked")
+            optionalBoolean(element, "trackpadVibration")
+            optionalInt(element, "trackpadDurationMs", TrackpadHaptics.DURATION.first, TrackpadHaptics.DURATION.last)
+            optionalInt(element, "trackpadIntensity", TrackpadHaptics.INTENSITY.first, TrackpadHaptics.INTENSITY.last)
             optionalBoolean(element, "lookThrough")
             optionalBoolean(element, "shooterLookThrough")
             element.optStringOrNull("shooterMovementType")

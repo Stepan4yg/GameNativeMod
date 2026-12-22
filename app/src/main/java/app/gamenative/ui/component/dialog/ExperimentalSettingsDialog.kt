@@ -24,7 +24,7 @@ import app.gamenative.R
 import app.gamenative.ui.component.RingIconButton
 import app.gamenative.ui.component.focusOnOpen
 import app.gamenative.ui.screen.settings.ExperimentalSettings
-import app.gamenative.ui.screen.settings.StickSettings
+import app.gamenative.data.StickSettings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

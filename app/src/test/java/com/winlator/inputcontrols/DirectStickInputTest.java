@@ -2,6 +2,8 @@ package com.winlator.inputcontrols;
 
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import app.gamenative.data.StickReturnMode;
+import app.gamenative.data.StickSettings;
 import com.winlator.xserver.Pointer;
 import com.winlator.xserver.ScreenInfo;
 import com.winlator.xserver.XServer;
@@ -51,7 +53,71 @@ public class DirectStickInputTest {
 
     private DirectStickInput mouse(boolean right, float zone, boolean invert) {
         when(server.getEffectiveScreenInfo()).thenReturn(new ScreenInfo(1601, 1001));
-        return new DirectStickInput(server, right, .5f, zone, invert);
+        return new DirectStickInput(server, new StickSettings(right, .5f, true, zone, zone, invert, invert,
+                StickReturnMode.FREE, .5f, .5f, 1f));
+    }
+
+    static StickSettings settings(boolean enabled, StickReturnMode mode, float x, float y) {
+        return new StickSettings(false, .5f, enabled, .08f, .08f, false, false, mode, x, y, 1f);
+    }
+
+    @Test public void curveUsesSelectedDeadZoneAndMatchesActualDisplacement() {
+        StickSettings settings = new StickSettings(true, .5f, true, 0f, .2f, false, false,
+                StickReturnMode.CENTER, .5f, .5f, 2f);
+        assertEquals(0f, settings.response(.2f), 0f);
+        assertEquals(.25f, settings.response(.6f), .00001f);
+        assertEquals(1f, settings.response(1.41f), 0f);
+        when(server.getEffectiveScreenInfo()).thenReturn(new ScreenInfo(1601, 1001));
+        DirectStickInput input = new DirectStickInput(server, settings);
+        input.move(.6f, 0);
+        verify(server).injectPointerMove(863, 500);
+        input.move(.2f, 0);
+        verify(server).injectPointerMove(800, 500);
+    }
+
+    @Test public void fastCurvePreservesEndpoints() {
+        StickSettings settings = new StickSettings(false, .5f, true, 0f, .2f, false, false,
+                StickReturnMode.FREE, .5f, .5f, .5f);
+        assertEquals(0f, settings.response(0f), 0f);
+        assertEquals(.5f, settings.response(.25f), 0f);
+        assertEquals(1f, settings.response(1f), 0f);
+    }
+
+    @Test public void centerIgnoresPointerAndSavedCustomPointAndOnlyRestoresOnce() {
+        when(server.getEffectiveScreenInfo()).thenReturn(new ScreenInfo(1920, 1080));
+        DirectStickInput input = new DirectStickInput(server, settings(true, StickReturnMode.CENTER, .1f, .8f));
+        input.move(0, 0);
+        verify(server, never()).injectPointerMove(anyInt(), anyInt());
+        input.move(1, 0);
+        verify(server).injectPointerMove(1230, 540);
+        input.move(.04f, 0);
+        input.move(0, 0);
+        input.reset(-1);
+        verify(server).injectPointerMove(960, 540);
+        verifyNoInteractions(pointer);
+    }
+
+    @Test public void customPointTracksResolutionAndIsRestoredOnReset() {
+        when(server.getEffectiveScreenInfo()).thenReturn(new ScreenInfo(1601, 1001));
+        DirectStickInput input = new DirectStickInput(server, settings(true, StickReturnMode.CUSTOM, .25f, .75f));
+        input.move(0, -1);
+        verify(server).injectPointerMove(400, 500);
+        input.move(0, 0);
+        verify(server).injectPointerMove(400, 750);
+        input.move(1, 0);
+        verify(server).injectPointerMove(650, 750);
+        when(server.getEffectiveScreenInfo()).thenReturn(new ScreenInfo(801, 601));
+        input.reset(-1);
+        verify(server).injectPointerMove(200, 450);
+        verifyNoInteractions(pointer);
+    }
+
+    @Test public void customPointAtCornerUsesLastPixelAndClampsOutwardMovement() {
+        when(server.getEffectiveScreenInfo()).thenReturn(new ScreenInfo(1280, 720));
+        DirectStickInput input = new DirectStickInput(server, settings(true, StickReturnMode.CUSTOM, 1f, 0f));
+        input.move(1, -1);
+        input.move(0, 0);
+        verify(server, times(2)).injectPointerMove(1279, 0);
     }
 
     @Test public void holdingLeftDoesNotAccumulateAndReleaseCenters() {
@@ -107,6 +173,8 @@ public class DirectStickInputTest {
         when(device.getMotionRange(MotionEvent.AXIS_RX)).thenReturn(range);
         when(device.getMotionRange(MotionEvent.AXIS_RY)).thenReturn(range);
         when(event.getAxisValue(MotionEvent.AXIS_RY)).thenReturn(-1f);
+        assertEquals(1f, DirectStickInput.previewLength(event, true), 0f);
+        assertEquals(0f, DirectStickInput.previewLength(event, false), 0f);
         input.update(event, new GamepadState());
         verify(server).injectPointerMove(800, 750);
     }

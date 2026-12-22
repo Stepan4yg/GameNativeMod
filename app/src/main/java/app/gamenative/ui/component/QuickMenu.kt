@@ -72,7 +72,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.filled.Science
 import app.gamenative.ui.component.dialog.ExperimentalSettingsDialog
-import app.gamenative.ui.screen.settings.StickSettings
+import app.gamenative.data.StickSettings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect

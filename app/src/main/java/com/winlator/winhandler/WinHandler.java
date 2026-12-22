@@ -14,6 +14,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 // import com.winlator.XServerDisplayActivity;
+import app.gamenative.data.StickSettings;
 import com.winlator.core.StringUtils;
 import com.winlator.inputcontrols.ControllerManager;
 import com.winlator.inputcontrols.ControlsProfile;
@@ -935,9 +936,9 @@ public class WinHandler {
         return input;
     }
 
-    public void configureDirectSticks(boolean enabled, boolean right, float radius, float zone, boolean invert) {
+    public void configureDirectSticks(StickSettings settings) {
         resetDirectSticks(-1);
-        mouseStick = enabled ? new DirectStickInput(xServer, right, radius, zone, invert) : null;
+        mouseStick = settings.getEnabled() ? new DirectStickInput(xServer, settings) : null;
     }
 
     public void resetDirectSticks(int deviceId) {
@@ -946,12 +947,8 @@ public class WinHandler {
     }
 
     public void start() {
-        app.gamenative.PrefManager prefs = app.gamenative.PrefManager.INSTANCE;
-        if (prefs.getDirectSticks()) {
-            boolean right = prefs.getDirectUseRight();
-            configureDirectSticks(true, right, prefs.getDirectRadius(),
-                    right ? prefs.getDirectRightZone() : prefs.getDirectLeftZone(),
-                    right ? prefs.getDirectInvertRight() : prefs.getDirectInvertLeft());
+        if (app.gamenative.PrefManager.INSTANCE.getDirectSticks()) {
+            configureDirectSticks(new StickSettings());
         }
         try {
             this.localhost = InetAddress.getLocalHost();

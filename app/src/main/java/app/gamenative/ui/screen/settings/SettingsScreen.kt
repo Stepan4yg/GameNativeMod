@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -64,12 +66,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.gamenative.PrefManager
 import app.gamenative.R
+import app.gamenative.data.StickReturnMode
+import app.gamenative.data.StickSettings
 import app.gamenative.enums.AppTheme
 import app.gamenative.ui.component.FocusOnOpen
 import app.gamenative.ui.component.focusOnNavigationKey
@@ -386,16 +391,6 @@ private fun BackButton(
     }
 }
 
-data class StickSettings(
-    val useRight: Boolean = PrefManager.directUseRight,
-    val radius: Float = PrefManager.directRadius,
-    val enabled: Boolean = PrefManager.directSticks,
-    val left: Float = PrefManager.directLeftZone,
-    val right: Float = PrefManager.directRightZone,
-    val invertLeft: Boolean = PrefManager.directInvertLeft,
-    val invertRight: Boolean = PrefManager.directInvertRight,
-)
-
 @Composable
 internal fun ExperimentalSettings(onChange: (StickSettings) -> Unit = {}) {
     var settings by remember { mutableStateOf(StickSettings()) }
@@ -409,6 +404,53 @@ internal fun ExperimentalSettings(onChange: (StickSettings) -> Unit = {}) {
             update(settings.copy(enabled = it))
         }
         if (settings.enabled) {
+            Text(
+                stringResource(R.string.direct_return_mode),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(vertical = 8.dp),
+            )
+            Column(Modifier.selectableGroup()) {
+                for (mode in StickReturnMode.entries) {
+                    val selected = mode == settings.returnMode
+                    val label = when (mode) {
+                        StickReturnMode.CENTER -> R.string.direct_return_center
+                        StickReturnMode.CUSTOM -> R.string.direct_return_custom
+                        StickReturnMode.FREE -> R.string.direct_return_free
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(selected, role = Role.RadioButton) {
+                                PrefManager.directReturnMode = mode
+                                update(settings.copy(returnMode = mode))
+                            }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(selected, onClick = null)
+                        Text(stringResource(label))
+                    }
+                }
+            }
+            if (settings.returnMode == StickReturnMode.CUSTOM) {
+                StickSlider(R.string.direct_return_x, settings.returnX, 0..100) {
+                    PrefManager.directReturnX = it
+                    update(settings.copy(returnX = it))
+                }
+                StickSlider(R.string.direct_return_y, settings.returnY, 0..100) {
+                    PrefManager.directReturnY = it
+                    update(settings.copy(returnY = it))
+                }
+            }
+            if (settings.returnMode == StickReturnMode.FREE) {
+                Text(
+                    text = stringResource(R.string.settings_experimental_controls_hint),
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
             StickSwitch(R.string.direct_use_right, settings.useRight) {
                 PrefManager.directUseRight = it
                 update(settings.copy(useRight = it))
@@ -416,6 +458,10 @@ internal fun ExperimentalSettings(onChange: (StickSettings) -> Unit = {}) {
             StickSlider(R.string.direct_radius, settings.radius, 10..100) {
                 PrefManager.directRadius = it
                 update(settings.copy(radius = it))
+            }
+            StickResponseGraph(settings) {
+                PrefManager.directCurve = it
+                update(settings.copy(curve = it))
             }
             if (settings.useRight) {
                 StickSlider(R.string.direct_right_zone, settings.right) {
@@ -437,12 +483,6 @@ internal fun ExperimentalSettings(onChange: (StickSettings) -> Unit = {}) {
                 }
             }
         }
-        Text(
-            text = stringResource(R.string.settings_experimental_controls_hint),
-            modifier = Modifier.padding(vertical = 8.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
     }
 }
 

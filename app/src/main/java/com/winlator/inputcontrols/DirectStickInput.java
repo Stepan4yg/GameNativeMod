@@ -2,31 +2,47 @@ package com.winlator.inputcontrols;
 
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import app.gamenative.data.StickReturnMode;
+import app.gamenative.data.StickSettings;
 import com.winlator.xserver.ScreenInfo;
 import com.winlator.xserver.XServer;
 
-/** Maps a physical stick to an absolute position relative to the cursor at the start of each deflection. */
+/** Maps stick deflection to a displacement from a fixed or gesture-specific return point. */
 public final class DirectStickInput {
     private final XServer server;
+    private final StickSettings settings;
     private final boolean right;
-    private final float radius;
-    private final float zone;
     private final boolean invert;
     private int deviceId = -1;
     private int axisX, axisY;
     private int originX, originY;
     private boolean displaced;
 
-    public DirectStickInput(XServer server, boolean right, float radius, float zone, boolean invert) {
+    public DirectStickInput(XServer server, StickSettings settings) {
         this.server = server;
-        this.right = right;
-        this.radius = radius;
-        this.zone = zone;
-        this.invert = invert;
+        this.settings = settings;
+        right = settings.getUseRight();
+        invert = right ? settings.getInvertRight() : settings.getInvertLeft();
+    }
+
+    private void moveFromOrigin(ScreenInfo screen, int dx, int dy) {
+        // Resolve fixed points against the current game resolution, even if it changed mid-gesture.
+        int x = originX;
+        int y = originY;
+        if (settings.getReturnMode() == StickReturnMode.CENTER) {
+            x = screen.width / 2;
+            y = screen.height / 2;
+        } else if (settings.getReturnMode() == StickReturnMode.CUSTOM) {
+            x = Math.round((screen.width - 1) * settings.getReturnX());
+            y = Math.round((screen.height - 1) * settings.getReturnY());
+        }
+        server.injectPointerMove(
+                Math.max(0, Math.min(screen.width - 1, x + dx)),
+                Math.max(0, Math.min(screen.height - 1, y + dy)));
     }
 
     private void restoreCursor() {
-        server.injectPointerMove(originX, originY);
+        moveFromOrigin(server.getEffectiveScreenInfo(), 0, 0);
         displaced = false;
     }
 
@@ -40,6 +56,26 @@ public final class DirectStickInput {
         return device != null && device.getMotionRange(a) != null && device.getMotionRange(b) != null;
     }
 
+    private static boolean alternateRightAxes(InputDevice device) {
+        return !pair(device, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ)
+                && pair(device, MotionEvent.AXIS_RX, MotionEvent.AXIS_RY);
+    }
+
+    private static int horizontalAxis(boolean right, boolean alternate) {
+        return !right ? MotionEvent.AXIS_X : alternate ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z;
+    }
+
+    private static int verticalAxis(boolean right, boolean alternate) {
+        return !right ? MotionEvent.AXIS_Y : alternate ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ;
+    }
+
+    public static float previewLength(MotionEvent event, boolean right) {
+        boolean alternate = right && alternateRightAxes(event.getDevice());
+        float x = event.getAxisValue(horizontalAxis(right, alternate));
+        float y = event.getAxisValue(verticalAxis(right, alternate));
+        return Math.min(1f, (float) Math.hypot(x, y));
+    }
+
     public boolean ownsAxis(int index) {
         return index / 2 == (right ? 1 : 0);
     }
@@ -50,11 +86,9 @@ public final class DirectStickInput {
         if (displaced && deviceId != event.getDeviceId()) return;
         if (deviceId != event.getDeviceId()) {
             deviceId = event.getDeviceId();
-            InputDevice device = event.getDevice();
-            boolean alternate = right && !pair(device, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ)
-                    && pair(device, MotionEvent.AXIS_RX, MotionEvent.AXIS_RY);
-            axisX = !right ? MotionEvent.AXIS_X : alternate ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z;
-            axisY = !right ? MotionEvent.AXIS_Y : alternate ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ;
+            boolean alternate = right && alternateRightAxes(event.getDevice());
+            axisX = horizontalAxis(right, alternate);
+            axisY = verticalAxis(right, alternate);
         }
         // Consume only the selected stick. The other stick and hat keep their usual bindings.
         if (right) state.thumbRX = state.thumbRY = 0;
@@ -64,24 +98,20 @@ public final class DirectStickInput {
 
     void move(float x, float y) {
         float length = (float) Math.hypot(x, y);
-        if (length <= zone) {
+        if (length <= settings.getDeadZone()) {
             // Unrelated button/hat events must not pull a manually moved cursor back.
             if (displaced) restoreCursor();
             return;
         }
         ScreenInfo screen = server.getEffectiveScreenInfo();
         // Capture once, before injecting movement. Re-reading on every event would accumulate offsets.
-        if (!displaced) {
+        if (!displaced && settings.getReturnMode() == StickReturnMode.FREE) {
             originX = server.pointer.getClampedX();
             originY = server.pointer.getClampedY();
         }
-        float pixels = ((Math.min(screen.width, screen.height) - 1) / 2) * radius;
-        float scale = pixels * (Math.min(length, 1f) - zone) / (1f - zone) / length;
-        int targetX = originX + Math.round(x * scale);
-        int targetY = originY + Math.round((invert ? -y : y) * scale);
-        server.injectPointerMove(
-                Math.max(0, Math.min(screen.width - 1, targetX)),
-                Math.max(0, Math.min(screen.height - 1, targetY)));
+        float pixels = ((Math.min(screen.width, screen.height) - 1) / 2) * settings.getRadius();
+        float scale = pixels * settings.response(length) / length;
+        moveFromOrigin(screen, Math.round(x * scale), Math.round((invert ? -y : y) * scale));
         displaced = true;
     }
 }

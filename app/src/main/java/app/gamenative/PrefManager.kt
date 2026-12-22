@@ -18,6 +18,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import app.gamenative.data.EulaInfo
 import app.gamenative.data.GameSource
 import app.gamenative.data.SteamApp
+import app.gamenative.data.StickReturnMode
 import app.gamenative.data.filterForCountry
 import app.gamenative.display.GamescopeSettings
 import app.gamenative.neuralscale.NeuralscaleSettings
@@ -137,9 +138,28 @@ object PrefManager {
         get() = getFloat("direct_radius", 0.5f)
         set(value) = setFloat("direct_radius", value)
 
+    var directCurve: Float
+        get() = getFloat("direct_curve", 1f).coerceIn(0.5f, 3f)
+        set(value) = setFloat("direct_curve", value.coerceIn(0.5f, 3f))
+
     var directSticks: Boolean
         get() = getBoolean("direct_sticks", false)
         set(value) = setPref(booleanPreferencesKey("direct_sticks"), value)
+
+    var directReturnMode: StickReturnMode
+        get() {
+            val name = getString("direct_return_mode", StickReturnMode.FREE.name)
+            return StickReturnMode.entries.firstOrNull { it.name == name } ?: StickReturnMode.FREE
+        }
+        set(value) = setPref(stringPreferencesKey("direct_return_mode"), value.name)
+
+    var directReturnX: Float
+        get() = getFloat("direct_return_x", 0.5f).coerceIn(0f, 1f)
+        set(value) = setFloat("direct_return_x", value.coerceIn(0f, 1f))
+
+    var directReturnY: Float
+        get() = getFloat("direct_return_y", 0.5f).coerceIn(0f, 1f)
+        set(value) = setFloat("direct_return_y", value.coerceIn(0f, 1f))
 
     var directInvertLeft: Boolean
         get() = getBoolean("direct_invert_left", false)

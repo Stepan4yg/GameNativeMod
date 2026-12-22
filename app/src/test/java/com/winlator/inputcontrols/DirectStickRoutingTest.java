@@ -1,6 +1,7 @@
 package com.winlator.inputcontrols;
 
 import android.view.MotionEvent;
+import app.gamenative.data.StickReturnMode;
 import com.winlator.widget.XServerRendererView;
 import com.winlator.winhandler.WinHandler;
 import com.winlator.xserver.ScreenInfo;
@@ -31,7 +32,7 @@ public class DirectStickRoutingTest {
         DirectStickInputTest.attachPointer(server);
         WinHandler handler = new WinHandler(server, mock(XServerRendererView.class));
         assertNull(handler.getDirectSticks(1));
-        handler.configureDirectSticks(true, false, .5f, .08f, false);
+        handler.configureDirectSticks(DirectStickInputTest.settings(true, StickReturnMode.FREE, .5f, .5f));
         for (int slot = 0; slot < WinHandler.MAX_PLAYERS; slot++) assertNotNull(handler.getDirectSticks(slot));
 
         MotionEvent xbox = mock(MotionEvent.class);
@@ -47,7 +48,11 @@ public class DirectStickRoutingTest {
         verify(server, never()).injectPointerMove(800, 500);
         handler.getDirectSticks(1).update(xbox, state);
         verify(server).injectPointerMove(800, 500);
-        handler.configureDirectSticks(false, false, .5f, .08f, false);
+        handler.configureDirectSticks(DirectStickInputTest.settings(true, StickReturnMode.CUSTOM, .25f, .75f));
+        handler.getDirectSticks(1).move(-1, 0);
+        verify(server).injectPointerMove(150, 750);
+        handler.configureDirectSticks(DirectStickInputTest.settings(false, StickReturnMode.CUSTOM, .25f, .75f));
+        verify(server).injectPointerMove(400, 750);
         assertNull(handler.getDirectSticks(1));
     }
 }

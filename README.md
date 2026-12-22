@@ -15,9 +15,12 @@ for compatible games.
   behavior, and turn on **Drag with the right mouse button held (experimental)**. Once the long press triggers, slide your finger to move
   the pointer while holding down the right mouse button.
 - **Stick-controlled cursor with automatic return (experimental).** Open the **Experimental** tab in Settings or select **Experimental**
-  in the in-game quick menu. The selected stick moves the cursor relative to where it was when you first moved the stick. When the stick
-  returns to center, the cursor returns to that position. You can choose the left or right stick and set the movement radius, dead zone,
-  and vertical inversion.
+  in the in-game quick menu. Choose the screen center, a custom point, or **Free** (default). The stick moves the cursor relative to
+  that point and returns it there on release. In **Free** mode, each tilt starts from the current cursor position. For a custom point,
+  set X from the left and Y from the top as percentages of the game screen. You can choose the left or right stick and adjust the
+  movement radius, dead zone, and vertical inversion. Tilt the selected stick or drag across the sensitivity graph to preview
+  cursor travel as a percentage of the radius before screen-edge clipping. The curve applies to all three return modes. Use 1.0
+  for linear movement, a higher value for finer control near center, or a lower value for a faster response.
 
 ## Installation
 

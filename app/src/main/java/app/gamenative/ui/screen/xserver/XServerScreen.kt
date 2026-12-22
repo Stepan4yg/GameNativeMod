@@ -3345,11 +3345,7 @@ fun XServerScreen(
             onItemSelected = onQuickMenuItemSelected,
             onExperimentalChange = { settings ->
                 if (settings.enabled) ui.physicalControllerHandler?.releaseStickBindings()
-                ui.xServerView?.getxServer()?.winHandler?.configureDirectSticks(
-                    settings.enabled, settings.useRight, settings.radius,
-                    if (settings.useRight) settings.right else settings.left,
-                    if (settings.useRight) settings.invertRight else settings.invertLeft,
-                )
+                ui.xServerView?.getxServer()?.winHandler?.configureDirectSticks(settings)
             },
             renderer = ui.xServerView?.renderer as? VulkanRenderer,
             glRenderer = ui.xServerView?.renderer as? GLRenderer,
